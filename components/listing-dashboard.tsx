@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Card,
   CardAction,
@@ -38,6 +39,11 @@ import {
   type ChannelConstraintsDto,
   type ListingResponse,
 } from "@/lib/listing-api";
+import {
+  clearSessionApiKey,
+  getSessionApiKey,
+  setSessionApiKey,
+} from "@/lib/api-session-key";
 
 type Platform = "amazon" | "shopify" | "tiktok" | "xiaohongshu";
 type Language = "en" | "de" | "fr" | "zh";
@@ -62,8 +68,13 @@ export function ListingDashboard() {
   const [loading, setLoading] = React.useState(false);
   const [listing, setListing] = React.useState<ListingResponse | null>(null);
   const [limits, setLimits] = React.useState<ChannelConstraintsDto | null>(null);
+  const [accessKeyDraft, setAccessKeyDraft] = React.useState("");
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const useStream = useListingNdjsonStream();
+
+  React.useEffect(() => {
+    setAccessKeyDraft(getSessionApiKey());
+  }, []);
 
   React.useEffect(() => {
     if (!imageFile) {
@@ -242,6 +253,63 @@ export function ListingDashboard() {
                 ? "拍摄或上传商品图，选择语气后一键生成。"
                 : "Drop a product photo. Configure channel, locale, and voice."}
             </p>
+          </div>
+
+          <div className="space-y-2 rounded-lg border border-border/60 bg-muted/20 p-3">
+            <label
+              htmlFor="access-api-key"
+              className="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+            >
+              {isXhs ? "访问密钥" : "Access key"}
+            </label>
+            <Input
+              id="access-api-key"
+              type="password"
+              name="access-api-key"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder={isXhs ? "与后端 API_KEYS 一致" : "Same as server API_KEYS"}
+              aria-describedby="access-api-key-hint"
+              value={accessKeyDraft}
+              onChange={(e) => setAccessKeyDraft(e.target.value)}
+              disabled={loading}
+              className="h-9"
+            />
+            <p id="access-api-key-hint" className="text-[11px] leading-snug text-muted-foreground">
+              {isXhs
+                ? "仅在当前浏览器标签页保存；关闭标签后需重新输入。页面内输入优先于部署环境里的 NEXT_PUBLIC_API_KEY。"
+                : "Stored in this tab’s session only. In-page key overrides NEXT_PUBLIC_API_KEY when set."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="h-8"
+                disabled={loading}
+                onClick={() => {
+                  setSessionApiKey(accessKeyDraft);
+                  setAccessKeyDraft(getSessionApiKey());
+                  toast.success(isXhs ? "已保存访问密钥" : "Access key saved");
+                }}
+              >
+                {isXhs ? "保存密钥" : "Save key"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8"
+                disabled={loading}
+                onClick={() => {
+                  clearSessionApiKey();
+                  setAccessKeyDraft("");
+                  toast.message(isXhs ? "已清除本标签页的密钥" : "Cleared session key");
+                }}
+              >
+                {isXhs ? "清除" : "Clear"}
+              </Button>
+            </div>
           </div>
 
           <input

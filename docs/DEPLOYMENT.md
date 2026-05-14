@@ -9,7 +9,7 @@
   │  HTTPS
   ▼
 Vercel（Next.js 前端）
-  │  X-API-Key: VLA-xxx   →  HTTPS
+  │  X-API-Key（页面输入或 NEXT_PUBLIC_API_KEY）→  HTTPS
   ▼
 Cloudflare Tunnel（免费）
   │  HTTP  127.0.0.1:8000
@@ -29,7 +29,7 @@ python3 -c "import secrets; print('VLA-' + secrets.token_hex(20))"
 # 示例输出：VLA-a3f8c2e1b5d940768b12f3e76c52f190
 ```
 
-记住这个 key，后续前后端都要用同一个值。
+记住这个 key：后端 `API_KEYS` 必须包含它；前端可在部署变量里预填，或由访客在页面侧栏「访问密钥」中输入（关闭标签页后需重新输入，优先级高于 `NEXT_PUBLIC_API_KEY`）。
 
 ---
 
@@ -98,7 +98,7 @@ https://abc-def-ghi.trycloudflare.com
 | 变量名 | 值 |
 |---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | `https://abc-def-ghi.trycloudflare.com` |
-| `NEXT_PUBLIC_API_KEY` | `VLA-your-key-here` |
+| `NEXT_PUBLIC_API_KEY` | 可选。留空则用户在站点侧栏输入密钥；若填写则作为默认密钥（用户输入仍优先） |
 | `NEXT_PUBLIC_USE_LISTING_STREAM` | `0` |
 
 4. 进入 **Deployments** 重新 Redeploy（环境变量变更需要重新部署才生效）
@@ -111,8 +111,8 @@ vercel login
 
 # 在项目根目录
 vercel --prod \
-  -e NEXT_PUBLIC_API_BASE_URL="https://abc-def-ghi.trycloudflare.com" \
-  -e NEXT_PUBLIC_API_KEY="VLA-your-key-here"
+  -e NEXT_PUBLIC_API_BASE_URL="https://abc-def-ghi.trycloudflare.com"
+# 可选：-e NEXT_PUBLIC_API_KEY="VLA-your-key-here"
 ```
 
 ---
@@ -173,6 +173,7 @@ railway up
 
 | 项目 | 建议 |
 |---|---|
+| 浏览器内密钥 | 页面输入的密钥仍会在浏览器 Network 中可见；这是访问门槛，不是端到端保密。高敏感场景请配合 VPN、IP 白名单或自建鉴权。 |
 | API Key 长度 | 至少 40 字符（`VLA-` + `secrets.token_hex(20)`） |
 | Key 轮换 | 发现泄漏后立即更换，修改后端 `API_KEYS` 并重启 |
 | CORS_ORIGINS | 生产环境**必须**设置为具体域名，不能是 `*` |

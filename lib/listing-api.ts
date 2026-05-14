@@ -22,6 +22,8 @@ export interface ChannelConstraintsDto {
   max_keyword_phrases: number | null;
 }
 
+import { getSessionApiKey } from "@/lib/api-session-key";
+
 const RAW_API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
@@ -38,7 +40,10 @@ function listingStreamEndpoint(): string {
 }
 
 function authHeaders(): Record<string, string> {
-  const key = process.env.NEXT_PUBLIC_API_KEY;
+  const key =
+    getSessionApiKey() ||
+    (process.env.NEXT_PUBLIC_API_KEY ?? "").trim() ||
+    undefined;
   const h: Record<string, string> = { "Content-Type": "application/json" };
   if (key) h["X-API-Key"] = key;
   return h;
