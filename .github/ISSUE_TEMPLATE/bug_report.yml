@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a defect in VLM-AutoLister (UI, API, or extension).
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include **backend** vs **frontend** vs **extension**, and whether `VLM_BASE_URL` is set (mock vs real inference).
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Numbered steps to reproduce.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS / runtime
+      description: e.g. WSL2 Ubuntu 24.04, Node 22, Python 3.12
+    validations:
+      required: true

@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      VLM_BASE_URL: ${VLM_BASE_URL:-}
+      VLM_API_KEY: ${VLM_API_KEY:-}
+      VLM_MODEL: ${VLM_MODEL:-qwen2.5-vl-7b-instruct}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      TWO_HOP: ${TWO_HOP:-false}
+      MOCK_DELAY_SECONDS: ${MOCK_DELAY_SECONDS:-3}
+      HTTP_TIMEOUT_SECONDS: ${HTTP_TIMEOUT_SECONDS:-120}
+      MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-12582912}
+      MAX_BASE64_INPUT_CHARS: ${MAX_BASE64_INPUT_CHARS:-20971520}
+      JSON_PARSE_RETRIES: ${JSON_PARSE_RETRIES:-2}
+      VLM_JSON_RESPONSE_FORMAT: ${VLM_JSON_RESPONSE_FORMAT:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      API_KEYS: ${API_KEYS:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-30}
